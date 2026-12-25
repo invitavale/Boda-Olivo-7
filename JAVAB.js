@@ -6,92 +6,48 @@ let currentSlide = 0;
 let totalSlides = 0;
 let enableMusic = false;
 
-// Funciones globales para los botones del modal
-function enterWithMusicClick() {
-    // El botón permanece deshabilitado hasta que el player de YouTube está
-    // realmente listo (ver onPlayerReady), así que para cuando el usuario
-    // puede hacer click aquí, player.playVideo() siempre se ejecuta de forma
-    // síncrona dentro del gesto del usuario. Esto es justo lo que exige
-    // iOS Safari para permitir la reproducción de audio/video.
-    enableMusic = true;
-    const modal = document.getElementById('welcomeModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-    if (playerReady && player) {
-        document.getElementById('musicPlayer').style.display = 'block';
-        player.playVideo();
-        isPlaying = true;
-        updateMusicIcon();
-    }
-}
-
-function enterWithoutMusicClick() {
-    enableMusic = false;
-    const modal = document.getElementById('welcomeModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-// Función para configurar los botones directamente
-function setupModalButtons() {
-    const enterWithMusic = document.getElementById('enterWithMusic');
-    const enterWithoutMusic = document.getElementById('enterWithoutMusic');
-    const modal = document.getElementById('welcomeModal');
-
-    if (enterWithMusic) {
-        enterWithMusic.onclick = function() {
-            enableMusic = true;
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            if (playerReady && player) {
-                const musicPlayer = document.getElementById('musicPlayer');
-                if (musicPlayer) musicPlayer.style.display = 'block';
-                player.playVideo();
-                isPlaying = true;
-                updateMusicIcon();
-            }
-        };
-    }
-
-    if (enterWithoutMusic) {
-        enterWithoutMusic.onclick = function() {
-            enableMusic = false;
-            if (modal) {
-                modal.style.display = 'none';
-            }
-        };
-    }
+// Entrada animada (sobre.js): el mismo toque que abre el sobre arranca la
+// música. playVideo() se llama dentro del toque, que es lo que exige iPhone;
+// por eso el player se precarga desde el inicio.
+function initializeEntrada() {
+    const intro = document.getElementById('introVideo');
+    if (!intro) return;
+    intro.addEventListener('sobre:abre', () => {
+        enableMusic = true;
+        if (playerReady && player) {
+            player.unMute();
+            player.setVolume(100);
+            player.playVideo();
+            isPlaying = true;
+            updateMusicIcon();
+            // En iPhone a veces el primer playVideo() no arranca: se reintenta una vez.
+            setTimeout(() => {
+                if (player && typeof player.getPlayerState === 'function' && player.getPlayerState() !== 1) {
+                    player.unMute();
+                    player.playVideo();
+                }
+            }, 300);
+        }
+        // Si el player aún no está listo (conexión lenta), onPlayerReady lo reproduce.
+    });
+    intro.addEventListener('sobre:fin', () => {
+        intro.remove();
+        document.documentElement.classList.remove('sobre-activa');
+        const musicPlayer = document.getElementById('musicPlayer');
+        if (musicPlayer) musicPlayer.style.display = 'block';
+    });
 }
 
 // Inicializar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', function() {
     initializeCountdown();
     initializeCarousel();
-    setupModalButtons();
-
-    // Mostrar el modal de bienvenida para elegir con/sin música
-    const modal = document.getElementById('welcomeModal');
-    if (modal) {
-        modal.style.display = 'flex';
-    }
+    initializeEntrada();
 
     // Se precarga el player de YouTube desde el inicio (no en el click) para
     // que playVideo() pueda ejecutarse de forma síncrona dentro del gesto del
-    // usuario en enterWithMusicClick(). Esto es lo que exige iOS Safari.
+    // usuario al abrir el sobre. Esto es lo que exige iOS Safari.
     loadYouTubeAPI();
-
-    // Salvaguarda: si por lo que sea el player no está listo en unos
-    // segundos (red lenta, bloqueo, etc.), se habilita igual el botón para
-    // no dejar al invitado atascado en el modal de bienvenida.
-    setTimeout(enableMusicButton, 6000);
-});
-
-// También configurar cuando la página esté completamente cargada
-window.addEventListener('load', function() {
-    setupModalButtons();
 });
 
 // Cargar la API de YouTube
@@ -140,27 +96,10 @@ function onPlayerReady(event) {
         musicToggle.addEventListener('click', toggleMusic);
     }
 
-    enableMusicButton();
-
     if (enableMusic && !isPlaying) {
-        if (musicPlayer) musicPlayer.style.display = 'block';
         event.target.playVideo();
         isPlaying = true;
         updateMusicIcon();
-    }
-}
-
-// Habilita el botón "Ingresar con música" una vez el player está listo
-// (o tras un tiempo máximo de espera, para no dejar al usuario atascado
-// si YouTube tarda o falla en cargar).
-function enableMusicButton() {
-    const btn = document.getElementById('enterWithMusic');
-    const label = document.getElementById('enterWithMusicLabel');
-    if (btn && btn.disabled) {
-        btn.disabled = false;
-    }
-    if (label) {
-        label.textContent = 'Ingresar con música';
     }
 }
 
@@ -179,7 +118,6 @@ function onPlayerError(event) {
     musicPlayer.style.display = 'block';
     isPlaying = false;
     updateMusicIcon();
-    enableMusicButton();
 }
 
 function toggleMusic() {
