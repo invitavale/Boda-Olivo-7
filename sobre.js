@@ -120,13 +120,11 @@ function Sobre(op) {
         vec2 xy=(A.xy-.5)*2.; vec3 n=normalize(vM*vec3(xy,sqrt(max(0.,1.-dot(xy,xy)))));
         vec3 V=normalize(vec3(uR*.5,uD)-vP); float nl=max(dot(n,uL),0.); vec3 H=normalize(uL+V);
         float f=pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n);
-        vec3 base=vec3(.400,.262,.092);
-        vec3 c=base*(.22+1.10*nl)*M.r*M.r;
-        float s=pow(max(dot(n,H),0.),70.)*.50+pow(max(dot(n,H),0.),14.)*.07;
-        vec2 e=R.xy/max(R.z,.15);                                // reflejo de una ventana
-        float w=(caja(e,vec2(-.95+uBr,-1.05),vec2(.26,.36),.10)+caja(e,vec2(-.30+uBr,-1.05),vec2(.24,.36),.10))*step(0.,R.z);
-        c+=vec3(1.,.84,.55)*(s*.80+w*.22+f*.22)*M.r;
-        c=pow(clamp(c,0.,1.),vec3(1./2.2));
+        float nv=max(dot(n,V),0.), z=length(vU-.5)*2.; float oc=M.r*M.r; float le=smoothstep(.26,.36,A.b)*smoothstep(.66,.62,z); vec3 oroL=mix(vec3(.30,.15,.03),vec3(1.,.72,.32),smoothstep(.35,1.,nl));
+ vec3 H1=normalize(normalize(vec3(.6,-.5,.7))+V); float s1=pow(max(dot(n,H),0.),60.), s2=pow(max(dot(n,H),0.),12.), s3=pow(max(dot(n,H1),0.),30.);
+ float e1=R.x*.8+R.y*1.5+uBr*.25; float fr=pow(1.-nv,3.);
+vec3 c=vec3(.040,.062,.020)*(.35+1.25*nl)*oc; 
+ c=mix(c,oroL,le); c+=(vec3(1.,.95,.78)*(s1*.20+s3*.03)*(1.+1.2*smoothstep(.62,.72,z))+vec3(.42,.60,.26)*(s2*.05+fr*.08))*M.r; c=pow(clamp(c,0.,1.),vec3(1./2.2));
         float a=smoothstep(.35,.65,M.g); gl_FragColor=vec4(c*a,a);
       }`);
   } catch (e) { console.warn(e); return null; }

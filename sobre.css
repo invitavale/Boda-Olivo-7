@@ -1,4 +1,4 @@
-/* Sobre de entrada verde olivo con sello dorado (ver sobre.js) */
+/* Sobre de entrada verde olivo con sello verde oscuro e iniciales doradas (ver sobre.js) */
 #introVideo{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:10000;cursor:pointer;background:#70784d;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;outline-offset:-8px}
 #introVideo:focus-visible{outline:2px solid #fbf6e6}
 #introVideo.viva.abriendo{background:none}
